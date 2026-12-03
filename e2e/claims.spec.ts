@@ -115,7 +115,7 @@ async function sigStates(page: Page): Promise<string[]> {
 async function expectVerdictMatchesChain(page: Page): Promise<void> {
   const [chain, sigs, bad] = [await chainStates(page), await sigStates(page), await chainBad(page)];
   const verdictTone = (await page.locator('.tamper-verdict').getAttribute('class')) ?? '';
-  const trusted = chain[4] === 'TRUSTED';
+  const trusted = chain[4] === 'VERIFIED';
 
   expect(chain[2]).toBe(sigs[0]); // classical, diagram vs indicator
   expect(chain[3]).toBe(sigs[1]); // post-quantum, diagram vs indicator
@@ -126,14 +126,13 @@ async function expectVerdictMatchesChain(page: Page): Promise<void> {
   expect(verdictTone.includes('good')).toBe(trusted);
   expect(verdictTone.includes('bad')).toBe(!trusted);
   await expect(page.locator('.tamper-verdict strong')).toHaveText(
-    trusted ? /^Trusted/ : /^Rejected/,
+    trusted ? /^Both signatures verified/ : /^Rejected/,
   );
 }
 
-/** Read the four rotation controls as the operator sees them. */
-async function rotationForm(page: Page): Promise<[string, string, string, string]> {
+/** Read the three rotation controls as the operator sees them. */
+async function rotationForm(page: Page): Promise<[string, string, string]> {
   return [
-    await page.locator('#canaryPercent').inputValue(),
     await page.locator('#monitorHours').inputValue(),
     await page.locator('#rolloutStages').inputValue(),
     await page.locator('#failureStep').inputValue(),
@@ -463,11 +462,11 @@ test('the certificate view buttons focus exactly one bar each', async ({ page })
  * ------------------------------------------------------------------ */
 
 test('an untampered certificate is trusted, with the whole chain intact', async ({ page }) => {
-  expect(await chainStates(page)).toEqual(['intact', 'matches', 'VALID', 'VALID', 'TRUSTED']);
+  expect(await chainStates(page)).toEqual(['intact', 'matches', 'VALID', 'VALID', 'VERIFIED']);
   expect(await chainBad(page)).toEqual([false, false, false, false, false]);
   expect(await sigStates(page)).toEqual(['VALID', 'VALID', 'VALID']);
   await expectVerdictMatchesChain(page);
-  await expect(page.locator('.tamper-verdict strong')).toHaveText('Trusted — both signatures verify');
+  await expect(page.locator('.tamper-verdict strong')).toHaveText('Both signatures verified');
   await expect(page.locator('.flip-line')).toHaveText(/No byte flipped/);
   await expect(page.locator('button[data-tamper="none"]')).toHaveAttribute('aria-pressed', 'true');
 });
@@ -537,8 +536,8 @@ test('reset re-issues a certificate and retracts every forged verdict', async ({
 
   // No stale FORGED anywhere: verdict, diagram, indicators and flip line all go
   // back to the trusted state, and only the reset chip reads as pressed.
-  await expect(page.locator('.tamper-verdict strong')).toHaveText('Trusted — both signatures verify');
-  expect(await chainStates(page)).toEqual(['intact', 'matches', 'VALID', 'VALID', 'TRUSTED']);
+  await expect(page.locator('.tamper-verdict strong')).toHaveText('Both signatures verified');
+  expect(await chainStates(page)).toEqual(['intact', 'matches', 'VALID', 'VALID', 'VERIFIED']);
   expect(await sigStates(page)).toEqual(['VALID', 'VALID', 'VALID']);
   await expectVerdictMatchesChain(page);
   await expect(page.locator('.flip-line')).toHaveText(/No byte flipped/);
@@ -685,7 +684,7 @@ test('a clean rotation ends on hybrid, with a duration and step count the form i
   await expect(page.locator('.fleet-card .small-note')).toContainText('Fleet before rotation');
   await expect(page.locator('#rotation .log-list li')).toHaveText(['No simulation run yet.']);
 
-  const [, monitorHours, stages] = await rotationForm(page);
+  const [monitorHours, stages] = await rotationForm(page);
   await runRotation(page);
 
   // The tiles partition the fleet: the three status shares sum to 100%.
@@ -785,25 +784,24 @@ test('every injected failure rolls back, and the page names the gate that failed
 test('the rotation form survives re-renders and the run honours what it says', async ({ page }) => {
   test.setTimeout(240_000);
 
-  await page.locator('#canaryPercent').fill('15');
   await page.locator('#monitorHours').fill('2');
   await page.locator('#failureStep').selectOption('rotate_50');
   await page.locator('#rolloutStages').fill('25,75,100');
 
   // Regression: every one of these re-renders the whole dashboard from state, and
-  // each used to silently reset all four controls back to 10 / 24 / 10,50,100 /
+  // each used to silently reset the controls back to 24 / 10,50,100 /
   // none, discarding what the operator had entered.
   await page.locator('button[data-action="cert-tamper"][data-tamper="pq"]').click();
   await expect(page.locator('.tamper-verdict strong')).toHaveText('Rejected — PQ signature forged');
-  expect(await rotationForm(page)).toEqual(['15', '2', '25,75,100', 'rotate_50']);
+  expect(await rotationForm(page)).toEqual(['2', '25,75,100', 'rotate_50']);
 
   await page.locator('#crqc-slider').fill('2040');
   await expect(page.locator('label[for="crqc-slider"] strong')).toHaveText('2040');
-  expect(await rotationForm(page)).toEqual(['15', '2', '25,75,100', 'rotate_50']);
+  expect(await rotationForm(page)).toEqual(['2', '25,75,100', 'rotate_50']);
 
   await page.locator('button[data-action="demo"][data-demo="finance"]').click();
   await expect(page.locator('button[data-demo="finance"]')).toHaveAttribute('aria-pressed', 'true');
-  expect(await rotationForm(page)).toEqual(['15', '2', '25,75,100', 'rotate_50']);
+  expect(await rotationForm(page)).toEqual(['2', '25,75,100', 'rotate_50']);
 
   await page.locator('button[data-action="run-rotation"]').click();
   await expect(page.locator('#rotation [role="alert"]')).toHaveText('Choose a failure point in the current rollout plan.');
@@ -816,7 +814,7 @@ test('the rotation form survives re-renders and the run honours what it says', a
   // A stage list that is not the default is actually what gets simulated…
   await page.locator('#failureStep').selectOption('none');
   await runRotation(page);
-  expect(await rotationForm(page)).toEqual(['15', '2', '25,75,100', 'none']);
+  expect(await rotationForm(page)).toEqual(['2', '25,75,100', 'none']);
 
   const logs = await page.locator('#rotation .log-list li').allTextContents();
   const stages = logs
@@ -848,7 +846,6 @@ test('each out-of-range rotation input is refused by name, and the button stays 
   test.setTimeout(240_000);
 
   for (const [selector, value, valid, message] of [
-    ['#canaryPercent', '99', '10', 'Canary percent must be between 1 and 20.'],
     ['#monitorHours', '999', '24', 'Monitoring hours must be between 1 and 72.'],
     ['#rolloutStages', 'not-a-stage-list', '10,50,100', 'Rollout stages must include values between 1 and 100, for example: 10,50,100.'],
     ['#rolloutStages', '25,75', '10,50,100', 'Rollout stages must end at 100 before classical-only certificates can be retired.'],
@@ -872,7 +869,6 @@ test('each out-of-range rotation input is refused by name, and the button stays 
 
   // After fixing every field the simulator runs normally — the refusals did not
   // wedge it.
-  await page.locator('#canaryPercent').fill('10');
   await page.locator('#monitorHours').fill('1');
   await page.locator('#rolloutStages').fill('50,100');
   await runRotation(page);
@@ -923,19 +919,24 @@ test('Canada model-date edits update planning while published milestones and sco
   await expect(page.locator('.official-milestones')).toContainText('annually');
   const pilot = page.locator('input[data-action="model-date"][data-category="pilot"]');
   await expect(pilot).toHaveValue('2028-12-31');
+  const oldSchedule = await page.locator('.planner-count').textContent();
+  await pilot.fill('2036-01-01');
+  await expect(page.locator('#timeline [role="alert"]')).toContainText('stay in chronological order');
+  await expect(pilot).toHaveValue('2028-12-31');
+  await expect(pilot).toBeFocused();
+  expect(await page.locator('.planner-count').textContent()).toBe(oldSchedule);
   await expect(pilot.locator('..').locator('..')).toContainText('not an official milestone');
   await pilot.fill('2029-03-01');
-  await pilot.dispatchEvent('change');
-  await expect(page.locator('input[data-action="model-date"][data-category="pilot"]')).toHaveValue('2029-03-01');
+  await expect(pilot).toHaveValue('2029-03-01');
+  await expect(pilot).toBeFocused();
+  await expect(page.locator('#timeline [role="alert"]')).toHaveCount(0);
   expect(await page.locator('.official-milestones').textContent()).toBe(official);
   await expectDoomMatchesMilestones(page);
 });
 
 test('a rotation input cannot break out of the attribute it is rendered into', async ({ page }) => {
   // The dashboard re-renders with `root.innerHTML` and writes these inputs'
-  // values back into `value="..."` attributes — CodeQL js/xss-through-dom at
-  // src/main.ts:1251, whose codeFlow runs #canaryPercent's `.value` through
-  // `state.rotationCanaryPercent` into that template.
+  // values back into `value="..."` attributes, including the rollout stages.
   //
   // Typing alone does NOT re-render: `bindControl` only updates state, so focus
   // survives a keystroke. The payload therefore has to be typed and THEN a
@@ -971,4 +972,16 @@ test('certificate model distinguishes the published RFC from its JSON teaching f
   await expect(note).toContainText('does not implement DER certificates');
   await expect(note).toContainText('does not claim RFC conformance');
   await expect(note.locator('a[href="https://www.rfc-editor.org/info/rfc10073/"]')).toHaveCount(1);
+});
+
+test('the EU and CNSA profiles separate published dates from the classroom model', async ({ page }) => {
+  await page.locator('input[data-action="framework"][value="EU_NIS"]').check();
+  const sources = page.locator('.official-milestones');
+  await expect(sources).toContainText('End of 2026');
+  await expect(sources).toContainText('End of 2030');
+  await expect(sources).toContainText('By 2035');
+  await expect(page.locator('input[data-category="pilot"]')).toHaveValue('2028-12-31');
+  await page.locator('input[data-action="framework"][value="CNSA_2.0"]').check();
+  await expect(sources).toContainText('December 31, 2031');
+  await expect(page.locator('.timeline-track')).not.toContainText('must use');
 });

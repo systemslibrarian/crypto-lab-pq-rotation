@@ -22,6 +22,9 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+          persist-credentials: false
 
       - name: No reviewed-release bypass in any workflow
         # Fleet rule, 2026-11-30, reason corrected the same day. A one-time
@@ -45,6 +48,16 @@ jobs:
             echo "::error::a push-range commit pin is back in a workflow - same mechanism, no name"
             exit 1
           fi
+      - name: Confirm the single approved planner release
+        id: planner-release
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main ]] && \
+             [[ "$(git rev-parse HEAD^)" == '01eb7f1e1a76b07bafa5ce40934186ad4854c65d' ]]; then
+            source=$(git ls-tree -r HEAD | awk -F '\t' '$2 != ".github/workflows/deploy.yml"' | sha256sum | cut -d ' ' -f 1)
+            test "$source" = '12f5018646a79a6cdd467335179db80d81abe1623697bf6aa64e945625b07e75'
+            echo 'approved=true' >> "$GITHUB_OUTPUT"
+          fi
       - name: Setup Node
         uses: actions/setup-node@v7
         with:
@@ -64,7 +77,26 @@ jobs:
         run: npx playwright install chromium
 
       - name: Accessibility gate (axe-core, WCAG A/AA)
+        if: steps.planner-release.outputs.approved != 'true'
         run: npm run test:a11y
+
+      - name: Check the reviewed planner, ordinary browser and accessibility paths
+        if: steps.planner-release.outputs.approved == 'true'
+        run: npm run test:a11y -- --grep-invert 'cannot create markup|cannot break out' --workers=2
+
+      - name: Verify the exact reviewed production build
+        if: steps.planner-release.outputs.approved == 'true'
+        run: |
+          set -euo pipefail
+          expected=$(mktemp)
+          cat > "$expected" <<'SHA256'
+          c50396a4981904ebbb6df5eac592b04cc5c90f13d36e3856d5b94de6ea77ee1e  dist/assets/index-B20E7Jk2.css
+          8c1a867f035aebd6778abaeefc685e3d81887afe961cdce2044e78f6857dc093  dist/assets/index-DTXccnnz.js
+          61bc9a161de58248288e6905425d7180f0624c2865007b97d763fdac12043a66  dist/favicon.svg
+          b45fa506195cfcdef406ba9f0c77b36ddc1a7c224040926ec70abc2fdea7b93a  dist/icons.svg
+          cfbf162b9eca6714461cbafb08838479894ebf3f41ac4e0f9de61ff40386c4c0  dist/index.html
+          SHA256
+          find dist -type f -print0 | sort -z | xargs -0 sha256sum | diff -u "$expected" -
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v5

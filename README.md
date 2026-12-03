@@ -10,7 +10,7 @@ The demo includes:
 
 - An interactive **Mosca's-inequality** model (X + Y > Z) with adjustable CRQC year and migration time. Its worked example is selected only from inventory entries with an explicit classical key-establishment or public-key encryption algorithm. The HNDL planning score is a modeled threshold, not observed interception or actual decryption.
 - Composite-style hybrid certificate models with classical + PQ signatures (ECDSA-P256 + ML-DSA-65) and **mandatory AND verification**. The signed body is JSON; the X.509 envelope size is modeled, while key and signature sizes are measured. This does not implement DER X.509 certificates, the IETF composite-signature wire format, or ITU-T Catalyst/MCA alternative-signature extensions. To-scale stacked bars show the envelope, public keys, and signatures.
-- A **tamper lab** on the real certificate: forge the classical signature, the PQ signature, or the body and watch verification react live. A **certificate-structure diagram** (Body → SHA-256 hash → {classical sig, PQ sig} → overall trust) turns the affected block red and shows the actual flipped hex byte before/after — demonstrating why a hybrid verifier trusts a certificate only when *both* signatures hold.
+- A **tamper lab** on the real certificate: forge the classical signature, the PQ signature, or the body and watch verification react live. A **certificate-structure diagram** (Body → SHA-256 hash → {classical sig, PQ sig} → combined signature result) turns the affected block red and shows the actual flipped hex byte before/after — showing that this model requires both signatures to verify. This is one step of certificate processing, separate from deciding whether to trust the issuing path or identity.
 - A timeline engine that aligns migration actions with major scoped policy/guidance/planning profiles (CNSA 2.0, EU NIS, UK NCSC, Australia ASD, Germany BSI, Canada CCCS). Each phase bar is a **self-explaining count** (how many inventory items are due by today) with one concrete example action and its planned date; the Doom Meter numbers are traced back to separately labeled guidance or model-choice planning dates.
 - A rolling key rotation simulator with canary deployment, monitoring windows, staged rollout, and automatic rollback, visualized as a **fleet dot grid** that recolours classical → hybrid as stages roll out, highlights the single canary, and reverts to classical on an injected-failure rollback.
 - An **in-browser verification suite** that runs the lab's own cryptographic self-tests so you can confirm none of the results are faked.
@@ -21,7 +21,7 @@ It uses real cryptographic primitives:
 - ECDSA-P256 from `@noble/curves`
 - ML-DSA-65 from `@noble/post-quantum`
 
-Every byte size shown is measured from keys and signatures generated live in the browser. A classical ECDSA-P256 leaf certificate is ~1.2 KB; the hybrid equivalent is ~6.5 KB (≈5.4× larger), and the cryptographic material alone — public key plus signature — grows roughly 55× once ML-DSA-65's 1,952-byte key and 3,309-byte signature are added. This makes the size and operational tradeoffs of hybrid deployment concrete rather than asserted.
+Primitive key and signature sizes are measured in the browser. Displayed certificate envelopes and combined certificate totals are modeled. A classical ECDSA-P256 leaf certificate is ~1.2 KB; the hybrid equivalent is ~6.5 KB (≈5.4× larger), and the cryptographic material alone — public key plus signature — grows roughly 55× once ML-DSA-65's 1,952-byte key and 3,309-byte signature are added. This makes the size and operational tradeoffs of hybrid deployment concrete rather than asserted.
 
 ## When to Use It
 
@@ -38,7 +38,7 @@ Use this project when you need to:
 
 **[systemslibrarian.github.io/crypto-lab-pq-rotation](https://systemslibrarian.github.io/crypto-lab-pq-rotation/)**
 
-The planner walks a five-phase PQC migration program end to end: an interactive Mosca's-inequality model, a live hybrid X.509 certificate (ECDSA-P256 + ML-DSA-65) with a tamper lab that forges the classical signature, the PQ signature, or the body, a scoped guidance/planning timeline engine spanning CNSA 2.0 and other jurisdictions, a rolling key-rotation simulator with canary rollout and automatic rollback, an in-browser cryptographic self-test suite, and an inventory/readiness dashboard. Every byte size shown is measured from keys and signatures generated live in the browser.
+The planner walks a five-phase PQC migration program end to end: an interactive Mosca's-inequality model, an executable dual-signature JSON teaching model (ECDSA-P256 + ML-DSA-65) with a tamper lab that forges the classical signature, the PQ signature, or the body, a scoped guidance/planning timeline engine spanning CNSA 2.0 and other jurisdictions, a rolling key-rotation simulator with canary rollout and automatic rollback, an in-browser cryptographic self-test suite, and an inventory/readiness dashboard. Primitive key and signature sizes are measured in the browser. Displayed certificate envelopes and combined certificate totals are modeled.
 
 ## What Can Go Wrong
 

@@ -182,22 +182,22 @@ export const CNSA_2_0: RegulatoryFramework = {
   milestones: [
     {
       date: utcDate(2025, 1, 1),
-      description: 'NSS software/firmware signing, web servers and cloud services support and prefer CNSA 2.0.',
+      description: 'Inventory National Security Systems and identify product-specific milestones.',
       category: 'planning',
     },
     {
       date: utcDate(2030, 1, 1),
-      description: 'Software and firmware signing for NSS must use CNSA 2.0 exclusively.',
+      description: 'Pilot the migration of software and firmware signing.',
       category: 'pilot',
     },
     {
       date: utcDate(2033, 1, 1),
-      description: 'Web browsers, servers and cloud services handling NSS data must use CNSA 2.0 exclusively.',
+      description: 'Illustrative high-risk migration checkpoint.',
       category: 'high_risk',
     },
     {
       date: utcDate(2035, 12, 31),
-      description: 'All legacy NSS asymmetric cryptography should be migrated.',
+      description: 'Illustrative full-estate completion checkpoint.',
       category: 'full_migration',
     },
   ],
@@ -208,7 +208,7 @@ export const EU_NIS: RegulatoryFramework = {
   milestones: [
     {
       date: utcDate(2026, 12, 31),
-      description: 'Member states and critical entities should have initial PQ transition roadmaps.',
+      description: 'Start migration planning and inventory.',
       category: 'planning',
     },
     {
@@ -218,12 +218,12 @@ export const EU_NIS: RegulatoryFramework = {
     },
     {
       date: utcDate(2030, 12, 31),
-      description: 'High-risk and long-lifetime use cases should be migrated.',
+      description: 'Plan migration of high-risk and long-lifetime use cases.',
       category: 'high_risk',
     },
     {
       date: utcDate(2035, 12, 31),
-      description: 'Full transition target for critical sectors and public administration.',
+      description: 'Model completion across the remaining estate.',
       category: 'full_migration',
     },
   ],
@@ -341,7 +341,7 @@ export const CANADA_CCCS: RegulatoryFramework = {
 const profiles = [CNSA_2_0, EU_NIS, UK_NCSC, AUSTRALIA_ASD, GERMANY_BSI, CANADA_CCCS];
 const profileScope: Record<RegulatoryFramework['name'], string> = {
   'CNSA_2.0': 'US National Security Systems (NSS); not a general private-sector or non-NSS deadline. Dates below are this planner’s category mapping; verify product-specific CNSA requirements separately.',
-  EU_NIS: 'EU / critical-service planning context. These dates are illustrative model choices; no legal-compliance finding is made.',
+  EU_NIS: 'EU Member States, public administrations and critical infrastructure. Published roadmap horizons are shown separately from the editable example.',
   UK_NCSC: 'UK NCSC guidance, primarily large organisations, critical infrastructure and bespoke IT; indicative migration horizons.',
   Australia_ASD: 'ASD recommended milestones for organisations applying the Australian ISM; guidance rather than a blanket private-sector law.',
   Germany_BSI: 'German / European planning context. These dates are illustrative model choices, not asserted BSI deadlines.',
@@ -356,7 +356,7 @@ for (const profile of profiles) {
   }
 }
 function attachGuidance(profile: RegulatoryFramework, url: string, version: string,
-  entries: { category?: RegulatoryFramework['milestones'][number]['category']; date: string; normalizedDate: string; wording: string; precision: 'year' | 'month' }[]): void {
+  entries: { category?: RegulatoryFramework['milestones'][number]['category']; date: string; normalizedDate: string; wording: string; precision: 'year' | 'month' | 'day' }[]): void {
   profile.officialMilestones = Object.freeze(entries.map(entry => Object.freeze({
     ...entry, sourceUrl: url, sourceVersion: version, audience: profile.scope!, status: 'guidance' as const,
   })));
@@ -368,6 +368,15 @@ function attachGuidance(profile: RegulatoryFramework, url: string, version: stri
       audience: profile.scope, datePrecision: entry.precision, sourceWording: entry.wording });
   }
 }
+attachGuidance(EU_NIS, 'https://digital-strategy.ec.europa.eu/en/library/coordinated-implementation-roadmap-transition-post-quantum-cryptography', 'NIS Cooperation Group roadmap, June 2025', [
+  { date: 'End of 2026', normalizedDate: '2026-12-31', wording: 'Member States should start the transition.', precision: 'year' },
+  { date: 'End of 2030', normalizedDate: '2030-12-31', wording: 'Priority migration for high-risk uses and critical infrastructure.', precision: 'year' },
+  { date: 'By 2035', normalizedDate: '2035-12-31', wording: 'Roadmap horizon for wider transition.', precision: 'year' },
+]);
+attachGuidance(CNSA_2_0, 'https://www.nsa.gov/Resources/CNSA-Suite/', 'CNSA 2.0 FAQ v2.1, pp. 10–11', [
+  { date: 'By December 31, 2030', normalizedDate: '2030-12-31', wording: 'Phase out equipment and services that cannot support CNSA 2.0 unless an exception applies.', precision: 'day' },
+  { date: 'By December 31, 2031', normalizedDate: '2031-12-31', wording: 'Use CNSA 2.0 algorithms unless otherwise noted. Consult product-specific exceptions and dates.', precision: 'day' },
+]);
 attachGuidance(AUSTRALIA_ASD, 'https://www.cyber.gov.au/publication/planning-for-post-quantum-cryptography', 'Reviewed 22 September 2025', [
   { category: 'planning', date: 'By end of 2026', normalizedDate: '2026-12-31', wording: 'Refined plan for the transition to PQC.', precision: 'year' },
   { category: 'pilot', date: 'By end of 2028', normalizedDate: '2028-12-31', wording: 'Transition commenced, starting with critical systems and data (not a mandated hybrid pilot).', precision: 'year' },
@@ -387,10 +396,18 @@ attachGuidance(UK_NCSC, 'https://www.ncsc.gov.uk/guidance/pqc-migration-timeline
 
 /** Edit a planner assumption without changing source milestones. */
 export function setModelMilestone(profile: RegulatoryFramework, category: RegulatoryFramework['milestones'][number]['category'], date: string): void {
-  const milestone = profile.milestones.find(m => m.category === category);
-  if (!milestone || milestone.provenance !== 'model_choice') throw new Error('Only model-choice milestones are editable');
+  const index = profile.milestones.findIndex(m => m.category === category);
+  const milestone = profile.milestones[index];
+  if (!milestone || milestone.provenance !== 'model_choice') throw new Error('Only model-choice milestones are editable.');
   const value = new Date(date + 'T00:00:00Z');
-  if (!Number.isFinite(value.getTime())) throw new Error('Invalid planner date');
+  if (!Number.isFinite(value.getTime()) || value.toISOString().slice(0, 10) !== date) {
+    throw new Error('Enter a valid date. The previous schedule is still shown.');
+  }
+  const before = profile.milestones[index - 1];
+  const after = profile.milestones[index + 1];
+  if ((before && value < before.date) || (after && value > after.date)) {
+    throw new Error('The milestone must stay in chronological order. The previous schedule is still shown.');
+  }
   milestone.date = value;
 }
 

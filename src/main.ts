@@ -335,7 +335,7 @@ const state = {
   // tamper button — silently reset the operator's canary percent, monitoring
   // window, stages and failure injection back to the defaults, leaving the form
   // reading "No failure" directly above "Rotation failed a phase gate".
-  rotationCanaryPercent: '10',
+  timelineDateError: '',
   rotationMonitorHours: '24',
   rotationStages: '10,50,100',
   rotationFailureStep: 'none',
@@ -700,6 +700,7 @@ function renderTimelineExhibit(demo: InventoryDemo, framework: RegulatoryFramewo
         ${framework.officialMilestones?.map(m => `<p><strong>${m.date}</strong> — ${m.wording} <a href="${m.sourceUrl}" target="_blank" rel="noopener noreferrer">${m.sourceVersion}</a> · ${m.status}</p>`).join('') ?? '<p>No source-verified milestone table is asserted for this profile. All dates below are illustrative planner assumptions.</p>'}
         <p class="small-note">Year/month guidance is normalized to the period’s last day for calculations; that does not create a precise official day. Hybrid rollout phases and 50% coverage are model choices, not authority requirements.</p>
       </div>
+      ${state.timelineDateError ? `<p class="status-message error" role="alert">${escapeHTML(state.timelineDateError)}</p>` : ''}
       <div class="card timeline-track">
         ${framework.milestones
           .map((milestone) => `<div class="milestone"><strong>${dateFmt(milestone.date)}</strong><p>${milestone.description}</p><p class="small-note">${milestone.provenance === 'model_choice' ? 'Illustrative planner assumption — not an official milestone' : `Guidance (${milestone.datePrecision} precision), normalized for planning`}</p>${milestone.provenance === 'model_choice' ? `<label>Adjust ${milestone.category.replaceAll('_', ' ')} target <input type="date" data-action="model-date" data-category="${milestone.category}" value="${dateFmt(milestone.date)}"></label>` : `<a href="${milestone.sourceUrl}" target="_blank" rel="noopener noreferrer">${milestone.sourceVersion}</a>`}</div>`)
@@ -733,14 +734,14 @@ function tamperVerdict(): { headline: string; detail: string; tone: 'good' | 'ba
       return {
         headline: 'Rejected — classical signature forged',
         detail:
-          'The ECDSA signature no longer verifies, but ML-DSA-65 still does. A hybrid verifier rejects the certificate. So an adversary who breaks only the classical algorithm — the quantum threat — still cannot forge a trusted certificate.',
+          'The ECDSA signature no longer verifies, but ML-DSA-65 still does. This model rejects when either check fails. Protection against one primitive failing assumes the other remains secure, the issuing keys and signed data are bound correctly, and the verifier enforces both checks.',
         tone: 'bad',
       };
     case 'pq':
       return {
         headline: 'Rejected — PQ signature forged',
         detail:
-          'The ML-DSA-65 signature no longer verifies, but classical ECDSA still does. A hybrid verifier still rejects. So a flaw in the newer post-quantum algorithm cannot be exploited either. Hybrid trusts a certificate only when BOTH signatures hold.',
+          'The ML-DSA-65 signature no longer verifies, but classical ECDSA still does. This model rejects the modified signature because both checks are required. That test does not establish resilience to all implementation, key-management or downgrade failures.',
         tone: 'bad',
       };
     case 'body':
@@ -753,8 +754,8 @@ function tamperVerdict(): { headline: string; detail: string; tone: 'good' | 'ba
     default:
       return v.valid
         ? {
-            headline: 'Trusted — both signatures verify',
-            detail: 'ECDSA-P256 and ML-DSA-65 both validate against the issuing CA. Now try forging one of them.',
+            headline: 'Both signatures verified',
+            detail: 'ECDSA-P256 and ML-DSA-65 both verify under the displayed issuing keys for the same body hash. This checks signatures only. A real X.509 relying party also validates the certification path, identity and certificate policy.',
             tone: 'good',
           }
         : { headline: 'Verification failed', detail: v.reason ?? 'Unknown error.', tone: 'bad' };
@@ -785,10 +786,10 @@ function renderCertStructure(validation: Awaited<ReturnType<typeof verifyHybridC
 
   const flipLine = flip
     ? `<p class="flip-line" role="status" aria-live="polite">Flipped byte — <strong>${flip.where}</strong>: <span class="hex-before">0x${hex2(flip.before)}</span> <span aria-hidden="true">→</span> <span class="hex-after">0x${hex2(flip.after)}</span>.</p>`
-    : `<p class="flip-line small-note">No byte flipped. Untampered, every block below is intact and trust holds.</p>`;
+    : `<p class="flip-line small-note">No byte flipped. Both signatures verify under the lab’s issuing keys.</p>`;
 
   return `
-    <div class="cert-structure" role="group" aria-label="Certificate trust chain: body hashed to SHA-256, then signed by both algorithms, both of which must verify for the certificate to be trusted.">
+    <div class="cert-structure" role="group" aria-label="Signature checks: the model signs the SHA-256 body hash under both issuing keys and requires both signatures to verify.">
       <div class="cs-block ${blockState(bodyBad)}">
         <span class="cs-title">Certificate body</span>
         <span class="cs-meta">DN, validity, serial, public keys</span>
@@ -815,8 +816,8 @@ function renderCertStructure(validation: Awaited<ReturnType<typeof verifyHybridC
       </div>
       <div class="cs-arrow" aria-hidden="true">↓ both must hold</div>
       <div class="cs-block cs-trust ${blockState(trustBad)}">
-        <span class="cs-title">Overall trust</span>
-        <span class="cs-state">${stateWord(trustBad, 'TRUSTED', 'FORGED')}</span>
+        <span class="cs-title">Combined signature result</span>
+        <span class="cs-state">${stateWord(trustBad, 'VERIFIED', 'FORGED')}</span>
       </div>
       ${flipLine}
     </div>
@@ -968,7 +969,7 @@ function renderCertificateExhibit(): string {
         <div class="sig-grid" role="group" aria-label="signature verification status">
           ${sigIndicator('Classical ECDSA-P256', validation?.classicalValid)}
           ${sigIndicator('Post-Quantum ML-DSA-65', validation?.pqValid)}
-          ${sigIndicator('Overall certificate trust', validation?.valid)}
+          ${sigIndicator('Combined signature result', validation?.valid)}
         </div>
         <div class="tamper-verdict ${verdict.tone}" role="status" aria-live="polite">
           <strong>${verdict.headline}</strong>
@@ -1099,7 +1100,7 @@ function renderRotationExhibit(): string {
         <p class="gloss"><strong>Canary</strong> = deploy the change to exactly one server first (like a canary in a coal mine) and watch it. If it stays healthy through the monitoring window you widen the rollout; if it fails, the fleet automatically <em>rolls back</em> to its previous classical-only certificates before most traffic is ever affected.</p>
       </div>
       <div class="controls card">
-        <label>Canary percent <input id="canaryPercent" type="number" min="1" max="20" step="1" value="${escapeHTML(state.rotationCanaryPercent)}"></label>
+        <p class="small-note">The simulation starts with one canary server.</p>
         <label>Monitoring hours <input id="monitorHours" type="number" min="1" max="72" step="1" value="${escapeHTML(state.rotationMonitorHours)}"></label>
         <label>Rollout stages (%) <input id="rolloutStages" type="text" value="${escapeHTML(state.rotationStages)}"></label>
         <label>Failure injection
@@ -1329,7 +1330,7 @@ function captureFocusSelector(active: Element | null): string | null {
   if (!action) {
     return null;
   }
-  for (const attr of ['data-tamper', 'data-view', 'data-demo', 'value']) {
+  for (const attr of ['data-tamper', 'data-view', 'data-demo', 'data-category', 'value']) {
     const value = active.getAttribute(attr);
     if (value !== null) {
       return `[data-action="${action}"][${attr}="${CSS.escape(value)}"]`;
@@ -1363,8 +1364,12 @@ function bindEvents(): void {
 
   document.querySelectorAll<HTMLInputElement>('input[data-action="model-date"]').forEach((input) => {
     input.addEventListener('change', () => {
-      if (!input.value) return;
-      setModelMilestone(getSelectedFramework(), input.dataset.category as RegulatoryFramework['milestones'][number]['category'], input.value);
+      try {
+        setModelMilestone(getSelectedFramework(), input.dataset.category as RegulatoryFramework['milestones'][number]['category'], input.value);
+        state.timelineDateError = '';
+      } catch (error) {
+        state.timelineDateError = error instanceof Error ? error.message : 'The planner could not apply the date.';
+      }
       renderDashboard();
     });
   });
@@ -1373,6 +1378,7 @@ function bindEvents(): void {
     radio.addEventListener('change', () => {
       if (radio.checked) {
         state.selectedFrameworkName = radio.value as RegulatoryFramework['name'];
+        state.timelineDateError = '';
         renderDashboard();
       }
     });
@@ -1430,7 +1436,6 @@ function bindEvents(): void {
     const element = document.querySelector<HTMLInputElement | HTMLSelectElement>(selector);
     element?.addEventListener(event, () => apply(element.value));
   };
-  bindControl('#canaryPercent', 'input', (value) => (state.rotationCanaryPercent = value));
   bindControl('#monitorHours', 'input', (value) => (state.rotationMonitorHours = value));
   bindControl('#rolloutStages', 'input', (value) => {
     state.rotationStages = value;
@@ -1466,26 +1471,15 @@ function bindEvents(): void {
 
       // Take the live DOM values as authoritative and write them back to state,
       // so the form the re-render draws afterwards is the form that was run.
-      state.rotationCanaryPercent = document.querySelector<HTMLInputElement>('#canaryPercent')?.value ?? state.rotationCanaryPercent;
       state.rotationMonitorHours = document.querySelector<HTMLInputElement>('#monitorHours')?.value ?? state.rotationMonitorHours;
       state.rotationStages = document.querySelector<HTMLInputElement>('#rolloutStages')?.value ?? state.rotationStages;
       state.rotationFailureStep = document.querySelector<HTMLSelectElement>('#failureStep')?.value ?? state.rotationFailureStep;
 
-      const canary = Number(state.rotationCanaryPercent.trim());
       const monitoringHours = Number(state.rotationMonitorHours.trim());
       const stageValues = parseRolloutStages(state.rotationStages);
       const failureStep = state.rotationFailureStep;
 
-      const safeCanary = canary;
       const safeMonitoring = monitoringHours;
-      if (!Number.isInteger(safeCanary) || safeCanary < 1 || safeCanary > 20) {
-        state.uiMessage = 'Canary percent must be between 1 and 20.';
-        state.uiMessageTone = 'error';
-        runButton.disabled = false;
-        runButton.textContent = 'Run Rotation';
-        renderDashboard();
-        return;
-      }
       if (!Number.isInteger(safeMonitoring) || safeMonitoring < 1 || safeMonitoring > 72) {
         state.uiMessage = 'Monitoring hours must be between 1 and 72.';
         state.uiMessageTone = 'error';
@@ -1523,7 +1517,7 @@ function bindEvents(): void {
         const runResult = await simulateRotation(
           createFleet(1247),
           {
-            canaryPercent: safeCanary,
+            canaryPercent: 10,
             monitoringHours: safeMonitoring,
             rolloutPercentages: stageValues,
             failureInjection:
