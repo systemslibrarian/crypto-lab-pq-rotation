@@ -1048,10 +1048,15 @@ test.describe('NIST / NSA guidance note (December 2026)', () => {
 
   test('(c) scope caveats: no IR 8547 amendment, no new deadline, NSS kept separate', async ({ page }) => {
     const t = await noteText(page);
-    for (const s of ['non-NSS', 'aggressively accelerate', 'prioritizing high-risk and critical applications and systems', 'revised, more aggressive deprecation timeline', 'sets no dates', 'does not mention IR 8547', 'unchanged', 'no new deadline', 'For National Security Systems only', 'CNSA 2.0', 'not applied to the non-NSS targets']) {
+    for (const s of ['non-NSS', 'aggressively accelerate', 'prioritizing high-risk and critical applications and systems', 'revised, more aggressive deprecation timeline', 'sets no dates', 'does not mention IR 8547', 'unchanged', 'no new deadline', 'CNSA 2.0', 'not applied to the non-NSS targets']) {
       expect(t).toContain(s);
     }
     expect(t).not.toMatch(/amend(s|ed|ing)? IR 8547/i);
+    // NSA wording follows the advisory (CSA PP-26-4956), not the release headline.
+    for (const s of ['Immediate Actions to Push Toward Post-Quantum', 'CSA PP-26-4956', 'planned, coordinated post-quantum transition', 'CNSA 2.0 as the post-quantum guidance specific to National Security Systems', 'sets no new deadline']) {
+      expect(t).toContain(s);
+    }
+    expect(t).not.toMatch(/advises an immediate|immediate (CNSA 2\.0 )?transition|National Security Systems only/i);
     // NIST (non-NSS) and NSA (NSS) are separate sentences: no sentence names both agencies.
     for (const sentence of t.split(/(?<=\.)\s+/)) {
       expect(/\bNIST\b/.test(sentence) && /\bNSA\b/.test(sentence)).toBe(false);
@@ -1099,7 +1104,12 @@ test.describe('NIST / NSA guidance note (December 2026)', () => {
     expect(section).toContain('official guidance · announced revision, not yet published');
     expect(section).toContain('does not mention IR 8547');
     expect(section).toContain('**Non-NSS (NIST).**');
-    expect(section).toContain('**NSS (NSA).**');
+    expect(section).toContain('**NSA advisory (CNSA 2.0 for NSS).**');
+    // NSA wording follows the advisory (CSA PP-26-4956), not the release headline.
+    for (const s of ['*Immediate Actions to Push Toward Post-Quantum*', 'CSA PP-26-4956', 'planned, coordinated post-quantum transition', 'CNSA 2.0 as the post-quantum guidance specific to National Security Systems', 'sets no new deadline']) {
+      expect(section).toContain(s);
+    }
+    expect(section).not.toMatch(/advises an immediate|immediate (CNSA 2\.0 )?transition|National Security Systems only/i);
     expect(extraDates(section.replace('## Official guidance — 3 December 2026', ''))).toEqual([]);
     expect(readme).not.toMatch(/opencryptology\.org|utm_/);
   });
