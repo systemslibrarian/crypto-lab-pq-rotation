@@ -103,6 +103,13 @@ Source dates retain their year/month precision; period-end normalization support
 
 The live demo adds a separate scope/purpose check for [EO 14412](https://www.whitehouse.gov/presidential-actions/2026/06/securing-the-nation-against-advanced-cryptographic-attacks/) (22 June 2026) and [OMB M-26-15](https://www.whitehouse.gov/wp-content/uploads/2026/06/M-26-15-Execution-of-the-Migration-to-Post-Quantum-Cryptography.pdf) (24 June 2026). It separates the prioritized key-establishment and signature targets, retains the authoritative relative plan deadline alongside UTC calendar arithmetic, and excludes NSS/private-sector fixtures from those targets. The scope check does not convert the illustrative phase planner into a compliance engine.
 
+## Official guidance — 3 December 2026
+
+*Classification: official guidance · announced revision, not yet published.*
+
+- **Non-NSS (NIST).** The [NIST statement of 3 December 2026](https://www.nist.gov/pqc/nist-statement-implications-recent-research-cryptographic-security) says organizations should “aggressively accelerate” their planned post-quantum transition, prioritizing high-risk and critical applications and systems, and that NIST will soon release a revised, more aggressive deprecation timeline. NIST also says it remains confident in the security of its post-quantum standards. The statement sets no dates and does not mention IR 8547, so the IR 8547, EO 14412 and OMB M-26-15 dates in the scope check, and the targets it returns, are unchanged; no new deadline is assigned.
+- **NSS (NSA).** The [NSA release of 2 December 2026](https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/) advises an immediate transition to post-quantum cryptography for National Security Systems, where CNSA 2.0 is the applicable suite. That advice is not applied to the non-NSS targets.
+
 ## Research update — 28 October 2026
 
 [NIST IR 8547](https://csrc.nist.gov/pubs/ir/8547/final) was published as a final report on 27 October 2026. The source-policy profile now identifies IR 8547 as final while retaining the separate EO/OMB scope and earlier federal targets.

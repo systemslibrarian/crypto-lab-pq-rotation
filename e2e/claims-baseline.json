@@ -1,0 +1,18 @@
+{
+  "capturedFrom": "main @ 1553eae (pre-edit build); #guidance-dec-2026 removed; per-load random values masked",
+  "capturedAt": "2026-12-08",
+  "sha256": "fe75d481e12e114557cef09aff3a17b0447e4e69061d6b3fef904e4eb90e989c",
+  "length": 14142,
+  "textContentSha256": "00b48ff52c1a65b4942918e0cab4001613bb6e26a60847b09424edaa3ea6e200",
+  "textContentLength": 18446,
+  "scopeTargets": {
+      "outside_federal/key_establishment": "No deadline assigned by this scope check. This federal profile does not establish a deadline for an ordinary private organization. EO procurement provisions direct proposed FAR rules; they are not an already-effective blanket contractor mandate.",
+      "outside_federal/digital_signature": "No deadline assigned by this scope check. This federal profile does not establish a deadline for an ordinary private organization. EO procurement provisions direct proposed FAR rules; they are not an already-effective blanket contractor mandate.",
+      "prioritized_non_nss/key_establishment": "Source target: 2030-12-31. US federal non-NSS HVA/high-impact and other OMB-prioritized systems. Key establishment and signature migration have different targets.",
+      "prioritized_non_nss/digital_signature": "Source target: 2031-12-31. US federal non-NSS HVA/high-impact and other OMB-prioritized systems. Key establishment and signature migration have different targets.",
+      "other_non_nss/key_establishment": "No deadline assigned by this scope check. OMB phases remaining non-NSS systems toward 2035, subject to risk and available offerings. That horizon is not automatically the HVA/high-impact deadline for this unspecified asset.",
+      "other_non_nss/digital_signature": "No deadline assigned by this scope check. OMB phases remaining non-NSS systems toward 2035, subject to risk and available offerings. That horizon is not automatically the HVA/high-impact deadline for this unspecified asset.",
+      "nss/key_establishment": "No deadline assigned by this scope check. OMB M-26-15 excludes National Security Systems. Use the product-specific CNSA/NSS requirements, not these OMB targets.",
+      "nss/digital_signature": "No deadline assigned by this scope check. OMB M-26-15 excludes National Security Systems. Use the product-specific CNSA/NSS requirements, not these OMB targets."
+  }
+}

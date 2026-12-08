@@ -985,3 +985,122 @@ test('the EU and CNSA profiles separate published dates from the classroom model
   await expect(sources).toContainText('December 31, 2031');
   await expect(page.locator('.timeline-track')).not.toContainText('must use');
 });
+
+/* ------------------------------------------------------------------ *
+ * 8 December 2026 — NIST / NSA official-guidance note
+ * ------------------------------------------------------------------ *
+ * Expected strings come from the sources, not from this lab:
+ *   NIST statement, 3 December 2026 (nist.gov): "aggressively accelerate",
+ *     "prioritizing high-risk and critical applications and systems", "revised
+ *     and more aggressive deprecation timeline", "remains confident"; it does
+ *     not contain "8547" and gives no dates.
+ *   NSA (National Security Systems): CNSA 2.0 is the NSS suite.
+ * The baseline in claims-baseline.json, including the scope-check output for
+ * every scope × purpose pair, was captured from the pre-edit build.
+ */
+import { readFileSync as readGuidanceFile } from 'node:fs';
+import { createHash as guidanceHash } from 'node:crypto';
+import { dirname as guidanceDir, join as guidanceJoin } from 'node:path';
+import { fileURLToPath as guidanceUrl } from 'node:url';
+
+const GUIDANCE_DIR = guidanceDir(guidanceUrl(import.meta.url));
+const NIST_URL = 'https://www.nist.gov/pqc/nist-statement-implications-recent-research-cryptographic-security';
+const NSA_URL = 'https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/';
+const STATEMENT_DATES = ['3 December 2026', '2 December 2026'];
+const GUIDANCE_STANDARDIZED = /(ML-KEM|ML-DSA|FN-DSA|SLH-DSA|AES|X25519|P-256|P-384|post-quantum standards)/;
+const MONTHS = 'January|February|March|April|May|June|July|August|September|October|November|December';
+
+/** Every date-like string must be one of the two statement dates; no other year may appear. */
+function extraDates(text: string): string[] {
+  const full = [...text.matchAll(new RegExp(`\\b\\d{1,2} (?:${MONTHS}) \\d{4}\\b|\\b(?:${MONTHS}) \\d{1,2},? \\d{4}\\b`, 'g'))].map((m) => m[0]);
+  const bad = full.filter((d) => !STATEMENT_DATES.includes(d));
+  let rest = text;
+  for (const d of STATEMENT_DATES) rest = rest.split(d).join(' ');
+  return [...bad, ...[...rest.matchAll(/\b(?:19|20)\d{2}\b/g)].map((m) => m[0])];
+}
+const guidanceNorm = (s: string) =>
+  s.replace(/\s+/g, ' ').trim()
+    .replace(/\b[0-9A-Fa-f]{8,}\b/g, '<hex>')
+    .replace(/(?:\b[0-9A-F]{2}\b ){7}\b[0-9A-F]{2}\b/g, '<fingerprint>')
+    .replace(/\b[0-9a-f]{6,}…/g, '<hex…>')
+    .replace(/\b\d{8,}\b/g, '<num>')
+    .replace(/\b6[34]-bit\b/g, '<6x>-bit');
+
+test.describe('NIST / NSA guidance note (December 2026)', () => {
+  const noteText = async (page: Page) => {
+    const note = page.locator('#guidance-dec-2026');
+    await expect(note).toHaveCount(1);
+    return (await note.evaluate((el) => el.textContent ?? '')).replace(/\s+/g, ' ');
+  };
+
+  test('(a) cites both official sources', async ({ page }) => {
+    const t = await noteText(page);
+    expect(t).toContain('NIST statement of 3 December 2026');
+    expect(t).toContain('NSA release of 2 December 2026');
+    const hrefs = await page.locator('#guidance-dec-2026 a').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
+    expect(hrefs).toEqual([NIST_URL, NSA_URL]);
+    for (const h of hrefs) expect(h).not.toMatch(/utm_|opencryptology/);
+  });
+
+  test('(b) carries the classification', async ({ page }) => {
+    expect(await noteText(page)).toContain('official guidance · announced revision, not yet published');
+  });
+
+  test('(c) scope caveats: no IR 8547 amendment, no new deadline, NSS kept separate', async ({ page }) => {
+    const t = await noteText(page);
+    for (const s of ['non-NSS', 'aggressively accelerate', 'prioritizing high-risk and critical applications and systems', 'revised, more aggressive deprecation timeline', 'sets no dates', 'does not mention IR 8547', 'unchanged', 'no new deadline', 'For National Security Systems only', 'CNSA 2.0', 'not applied to the non-NSS targets']) {
+      expect(t).toContain(s);
+    }
+    expect(t).not.toMatch(/amend(s|ed|ing)? IR 8547/i);
+    // NIST (non-NSS) and NSA (NSS) are separate sentences: no sentence names both agencies.
+    for (const sentence of t.split(/(?<=\.)\s+/)) {
+      expect(/\bNIST\b/.test(sentence) && /\bNSA\b/.test(sentence)).toBe(false);
+    }
+    // It sits inside the US federal non-NSS profile, after the IR 8547 paragraph.
+    await expect(page.locator('#us-non-nss-profile #guidance-dec-2026')).toHaveCount(1);
+  });
+
+  test('(d) no break/insecure wording next to a standardized primitive', async ({ page }) => {
+    const t = await noteText(page);
+    for (const m of t.matchAll(/\b(broken|break|breaks|insecure)\b/gi)) {
+      expect(GUIDANCE_STANDARDIZED.test(t.slice(Math.max(0, m.index! - 80), m.index! + 80))).toBe(false);
+    }
+  });
+
+  test('extra: the note contains no date other than the two statement dates', async ({ page }) => {
+    expect(extraDates(await noteText(page))).toEqual([]);
+  });
+
+  test('(e) lab outputs are unchanged apart from the note', async ({ page }) => {
+    const baseline = JSON.parse(readGuidanceFile(guidanceJoin(GUIDANCE_DIR, 'claims-baseline.json'), 'utf8'));
+    for (const [key, expected] of Object.entries(baseline.scopeTargets as Record<string, string>)) {
+      const [scope, use] = key.split('/');
+      await page.selectOption('#us-federal-scope', scope);
+      await page.selectOption('#us-federal-use', use);
+      expect((await page.locator('#us-federal-target').textContent())?.trim()).toBe(expected);
+    }
+    await page.goto('.');
+    await page.waitForLoadState('networkidle');
+    await page.waitForTimeout(800);
+    const visible = String(await page.evaluate(`document.getElementById('guidance-dec-2026')?.remove(), document.body.innerText`));
+    const all = String(await page.evaluate(`document.body.textContent`));
+    const sha = (s: string) => guidanceHash('sha256').update(guidanceNorm(s)).digest('hex');
+    expect(sha(visible)).toBe(baseline.sha256);
+    expect(sha(all)).toBe(baseline.textContentSha256);
+  });
+
+  test('(f) README carries the same citations, label and caveats', () => {
+    const readme = readGuidanceFile(guidanceJoin(GUIDANCE_DIR, '..', 'README.md'), 'utf8');
+    const start = readme.indexOf('## Official guidance — 3 December 2026');
+    expect(start).toBeGreaterThan(-1);
+    const section = readme.slice(start, readme.indexOf('\n## ', start + 5));
+    expect(section).toContain(`(${NIST_URL})`);
+    expect(section).toContain(`(${NSA_URL})`);
+    expect(section).toContain('official guidance · announced revision, not yet published');
+    expect(section).toContain('does not mention IR 8547');
+    expect(section).toContain('**Non-NSS (NIST).**');
+    expect(section).toContain('**NSS (NSA).**');
+    expect(extraDates(section.replace('## Official guidance — 3 December 2026', ''))).toEqual([]);
+    expect(readme).not.toMatch(/opencryptology\.org|utm_/);
+  });
+});
