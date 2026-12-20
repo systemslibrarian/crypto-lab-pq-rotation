@@ -1293,7 +1293,7 @@ function renderDashboard(): void {
         </div>
         <aside class="cl-hero-why" aria-label="Why it matters">
           <span class="cl-hero-why-label">WHY IT MATTERS</span>
-          <p class="cl-hero-why-text">A future quantum computer can decrypt data adversaries record today. Deciding when to migrate, shipping certificates both classical and PQ verifiers trust, and rotating a fleet without an outage is a program, not a one-day swap.</p>
+          <p class="cl-hero-why-text">Quantum computers exist today. Q-Day would require enough reliable computation to break deployed public-key systems. An upgrade can take years, and traffic recorded before the switch may still be sensitive then.</p>
         </aside>
       </header>
       ${renderStepper()}
