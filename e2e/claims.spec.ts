@@ -1078,6 +1078,9 @@ test.describe('NIST / NSA guidance note (December 2026)', () => {
 
   test('(e) lab outputs are unchanged apart from the note', async ({ page }) => {
     const baseline = JSON.parse(readGuidanceFile(guidanceJoin(GUIDANCE_DIR, 'claims-baseline.json'), 'utf8'));
+    // The migration planner derives its displayed dates from today's date.
+    // Reproduce the calendar used to capture the reviewed text.
+    await page.clock.setFixedTime(new Date(baseline.capturedAt + 'T12:00:00Z'));
     for (const [key, expected] of Object.entries(baseline.scopeTargets as Record<string, string>)) {
       const [scope, use] = key.split('/');
       await page.selectOption('#us-federal-scope', scope);
