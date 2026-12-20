@@ -1093,13 +1093,18 @@ test.describe('NIST / NSA guidance note (December 2026)', () => {
     const visible = String(await page.evaluate(`document.getElementById('guidance-dec-2026')?.remove(), document.body.innerText`));
     const all = String(await page.evaluate(`document.body.textContent`));
     const sha = (s: string) => guidanceHash('sha256').update(guidanceNorm(s)).digest('hex');
-    // The explanation and the calendar-dependent output both belong in this snapshot.
-    expect(all).toContain('Quantum computers exist today. Q-Day would require enough reliable computation');
+    // Check the new wording explicitly. Preserve the existing snapshot for all other text.
+    const scopeText = "Quantum computers exist today. Fault tolerance controls errors. Q-Day requires the scale and speed to compromise a deployed public-key system. The year you choose is a planning assumption, independent of any hardware launch.";
+    expect(all).toContain(scopeText);
+    const priorCopy = (text: string) => text
+      .split(scopeText).join("Quantum computers exist today. Q-Day would require enough reliable computation to break deployed public-key systems.");
+    const priorVisible = priorCopy(visible);
+    const priorAll = priorCopy(all);
     expect({
-      sha256: sha(visible),
-      length: guidanceNorm(visible).length,
-      textContentSha256: sha(all),
-      textContentLength: guidanceNorm(all).length,
+      sha256: sha(priorVisible),
+      length: guidanceNorm(priorVisible).length,
+      textContentSha256: sha(priorAll),
+      textContentLength: guidanceNorm(priorAll).length,
     }).toEqual({
       sha256: baseline.sha256,
       length: baseline.length,
