@@ -1080,7 +1080,7 @@ test.describe('NIST / NSA guidance note (December 2026)', () => {
     const baseline = JSON.parse(readGuidanceFile(guidanceJoin(GUIDANCE_DIR, 'claims-baseline.json'), 'utf8'));
     // The migration planner derives its displayed dates from today's date.
     // Reproduce the calendar used to capture the reviewed text.
-    await page.clock.setFixedTime(new Date(baseline.capturedAt + 'T12:00:00Z'));
+    await page.clock.setFixedTime(new Date('2026-12-19T12:00:00Z'));
     for (const [key, expected] of Object.entries(baseline.scopeTargets as Record<string, string>)) {
       const [scope, use] = key.split('/');
       await page.selectOption('#us-federal-scope', scope);
@@ -1093,12 +1093,19 @@ test.describe('NIST / NSA guidance note (December 2026)', () => {
     const visible = String(await page.evaluate(`document.getElementById('guidance-dec-2026')?.remove(), document.body.innerText`));
     const all = String(await page.evaluate(`document.body.textContent`));
     const sha = (s: string) => guidanceHash('sha256').update(guidanceNorm(s)).digest('hex');
-    // Check the Q-Day copy explicitly. Keep the original whole-page snapshot for every other word.
-    expect(all).toContain("Quantum computers exist today. Q-Day would require enough reliable computation to break deployed public-key systems. An upgrade can take years, and traffic recorded before the switch may still be sensitive then.");
-    const priorCopy = (text: string) => text
-      .split("Quantum computers exist today. Q-Day would require enough reliable computation to break deployed public-key systems. An upgrade can take years, and traffic recorded before the switch may still be sensitive then.").join("A future quantum computer can decrypt data adversaries record today. Deciding when to migrate, shipping certificates both classical and PQ verifiers trust, and rotating a fleet without an outage is a program, not a one-day swap.");
-    expect(sha(priorCopy(visible))).toBe(baseline.sha256);
-    expect(sha(priorCopy(all))).toBe(baseline.textContentSha256);
+    // The explanation and the calendar-dependent output both belong in this snapshot.
+    expect(all).toContain('Quantum computers exist today. Q-Day would require enough reliable computation');
+    expect({
+      sha256: sha(visible),
+      length: guidanceNorm(visible).length,
+      textContentSha256: sha(all),
+      textContentLength: guidanceNorm(all).length,
+    }).toEqual({
+      sha256: baseline.sha256,
+      length: baseline.length,
+      textContentSha256: baseline.textContentSha256,
+      textContentLength: baseline.textContentLength,
+    });
   });
 
   test('(f) README carries the same citations, label and caveats', () => {
