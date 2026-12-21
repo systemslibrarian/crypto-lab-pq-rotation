@@ -81,6 +81,34 @@ npm install
 npm run dev
 ```
 
+## Further reading
+
+The reading section is visible outside `<main>`, before the footer. This list and
+the page use the same citation data. DOI metadata and editions were checked on
+**21 December 2026 UTC**; existing policy interpretations and scientific review
+dates are unchanged.
+
+<!-- BEGIN GENERATED FURTHER READING -->
+
+- **Inventory and migration planning.** Dustin Moody, Ray Perlner, Andrew Regenscheid, Angela Robinson, David Cooper. Transition to Post-Quantum Cryptography Standards. NIST IR 8547, National Institute of Standards and Technology, 2026. [doi:10.6028/NIST.IR.8547](https://doi.org/10.6028/NIST.IR.8547). The final report provides the transition context for the inventory and planning exhibits.
+- **Hybrid certificate: PQ signature.** . Module-lattice-based digital signature standard. FIPS 204, National Institute of Standards and Technology (U.S.), 2024. [doi:10.6028/NIST.FIPS.204](https://doi.org/10.6028/NIST.FIPS.204). Defines ML-DSA, the PQ signature component used by the demo.
+- **X.509 certificate context.** D. Cooper, S. Santesson, S. Farrell, S. Boeyen, R. Housley, W. Polk. Internet X.509 Public Key Infrastructure Certificate and Certificate Revocation List (CRL) Profile. RFC 5280, RFC Editor, 2008. [doi:10.17487/RFC5280](https://doi.org/10.17487/RFC5280). Specifies X.509 certificates and certification-path validation.
+- **Composite ML-DSA certificate format.** M. Ounsworth, J. Gray, M. Pala, J. Klaußner, S. Fluhrer. Composite Module-Lattice-Based Digital Signature Algorithm (ML-DSA) for Use in X.509 Public Key Infrastructure. RFC 10073, RFC Editor, 2026. [doi:10.17487/RFC10073](https://doi.org/10.17487/RFC10073). Compare its certificate encoding with this demo’s JSON illustration.
+
+<!-- END GENERATED FURTHER READING -->
+
+The IR 8547 citation follows all five authors on NIST's official final PDF title
+pages and landing page. Crossref currently lists only Andrew Regenscheid; both
+bylines are preserved in the [verification record](docs/doi-verification.json).
+RFC 10073 matches catalog CL30824 by title, year and official RFC URL; the catalog's
+DOI cell is empty, so its DOI was verified with the publisher and Crossref. This
+bibliographic update does not complete the full literature/Accuracy rollout pass.
+
+The existing policy-output snapshot hashes are preserved. The new bibliography
+has independent exact-copy and DOI checks before exclusion from the legacy
+snapshot; reading also stays visible after dashboard updates at three widths.
+Validation passed 66 unit tests and 43 browser tests.
+
 ## Related Demos
 - [crypto-lab-harvest-timeline](https://systemslibrarian.github.io/crypto-lab-harvest-timeline/) — the Mosca inequality and cost-of-delay scenarios that justify migrating now.
 - [crypto-lab-hybrid-sign](https://systemslibrarian.github.io/crypto-lab-hybrid-sign/) — Ed25519 + ML-DSA-65 composite signatures, a separate older draft-16 construction demo; this planner deploys no certificates.

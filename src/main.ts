@@ -4,6 +4,7 @@ import { p256 } from '@noble/curves/nist.js';
 import { ml_dsa65 } from '@noble/post-quantum/ml-dsa.js';
 
 import './style.css';
+import { buildFurtherReading } from './reading';
 import {
   analyzeCertificateSize,
   hashCertificateBody,
@@ -1312,6 +1313,7 @@ function renderDashboard(): void {
 </footer>
   `;
 
+  root.querySelector('footer')!.before(buildFurtherReading());
   bindEvents();
   bindUSFederalProfile();
   restoreFocus(focusSelector);

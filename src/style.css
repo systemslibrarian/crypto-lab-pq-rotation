@@ -34,6 +34,23 @@ body {
   min-height: 100%;
 }
 
+#further-reading {
+  max-width: 1200px;
+  margin: 2rem auto;
+  padding: 1.5rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background-color: var(--card);
+  line-height: 1.6;
+}
+#further-reading p, #further-reading ul { margin-top: 0.75rem; }
+#further-reading ul { padding-left: 1.25rem; }
+#further-reading li + li { margin-top: 0.75rem; }
+#further-reading a { color: var(--canary); overflow-wrap: anywhere; }
+@media (max-width: 1240px) {
+  #further-reading { margin-left: 1rem; margin-right: 1rem; }
+}
+
 body {
   font-family: var(--sans);
   color: var(--ink);
