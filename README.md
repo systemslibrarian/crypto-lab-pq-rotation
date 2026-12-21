@@ -91,7 +91,7 @@ dates are unchanged.
 <!-- BEGIN GENERATED FURTHER READING -->
 
 - **Inventory and migration planning.** Dustin Moody, Ray Perlner, Andrew Regenscheid, Angela Robinson, David Cooper. Transition to Post-Quantum Cryptography Standards. NIST IR 8547, National Institute of Standards and Technology, 2026. [doi:10.6028/NIST.IR.8547](https://doi.org/10.6028/NIST.IR.8547). The final report provides the transition context for the inventory and planning exhibits.
-- **Hybrid certificate: PQ signature.** . Module-lattice-based digital signature standard. FIPS 204, National Institute of Standards and Technology (U.S.), 2024. [doi:10.6028/NIST.FIPS.204](https://doi.org/10.6028/NIST.FIPS.204). Defines ML-DSA, the PQ signature component used by the demo.
+- **Hybrid certificate: PQ signature.** National Institute of Standards and Technology (US). Module-lattice-based digital signature standard. FIPS 204, National Institute of Standards and Technology (U.S.), 2024. [doi:10.6028/NIST.FIPS.204](https://doi.org/10.6028/NIST.FIPS.204). Defines ML-DSA, the PQ signature component used by the demo.
 - **X.509 certificate context.** D. Cooper, S. Santesson, S. Farrell, S. Boeyen, R. Housley, W. Polk. Internet X.509 Public Key Infrastructure Certificate and Certificate Revocation List (CRL) Profile. RFC 5280, RFC Editor, 2008. [doi:10.17487/RFC5280](https://doi.org/10.17487/RFC5280). Specifies X.509 certificates and certification-path validation.
 - **Composite ML-DSA certificate format.** M. Ounsworth, J. Gray, M. Pala, J. Klaußner, S. Fluhrer. Composite Module-Lattice-Based Digital Signature Algorithm (ML-DSA) for Use in X.509 Public Key Infrastructure. RFC 10073, RFC Editor, 2026. [doi:10.17487/RFC10073](https://doi.org/10.17487/RFC10073). Compare its certificate encoding with this demo’s JSON illustration.
 
@@ -108,6 +108,8 @@ The existing policy-output snapshot hashes are preserved. The new bibliography
 has independent exact-copy and DOI checks before exclusion from the legacy
 snapshot; reading also stays visible after dashboard updates at three widths.
 Validation passed 66 unit tests and 43 browser tests.
+
+The shared JSON reading data also lets `reading:check` run on Node 20.19.
 
 ## Related Demos
 - [crypto-lab-harvest-timeline](https://systemslibrarian.github.io/crypto-lab-harvest-timeline/) — the Mosca inequality and cost-of-delay scenarios that justify migrating now.

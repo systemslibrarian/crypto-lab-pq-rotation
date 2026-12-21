@@ -1,7 +1,10 @@
 import { readFileSync, writeFileSync } from 'node:fs';
-import { READINGS, citation } from '../src/reading.ts';
+const READINGS = JSON.parse(readFileSync(new URL('../src/reading.json', import.meta.url), 'utf8'));
+for (const item of READINGS) {
+  if (!item.citation.trim() || /^\s*\./.test(item.citation)) throw new Error(`Missing author byline: ${item.doi}`);
+}
 
-const items = READINGS.map((item) => `- **${item.label}.** ${citation(item)} [doi:${item.doi}](https://doi.org/${item.doi}). ${item.note}`).join('\n');
+const items = READINGS.map((item) => `- **${item.label}.** ${item.citation} [doi:${item.doi}](https://doi.org/${item.doi}). ${item.note}`).join('\n');
 const file = new URL('../README.md', import.meta.url);
 const before = readFileSync(file, 'utf8');
 const start = '<!-- BEGIN GENERATED FURTHER READING -->';
