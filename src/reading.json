@@ -1,5 +1,29 @@
 [
   {
+    "label": "Quantum attack on the classical keys",
+    "citation": "Peter W. Shor. Polynomial-Time Algorithms for Prime Factorization and Discrete Logarithms on a Quantum Computer. SIAM Journal on Computing 26(5), 1997, pp. 1484-1509.",
+    "doi": "10.1137/s0097539795293172",
+    "catalogId": "ARX-quant-ph-9508027v2",
+    "checkedUtc": "2026-12-23",
+    "note": "Gives polynomial-time quantum algorithms for factoring and discrete logarithms, the attack a CRQC would run on the RSA and elliptic-curve keys in this lab's inventory; the CRQC year on the Mosca slider is the assumed year such a machine exists."
+  },
+  {
+    "label": "Origin of the Mosca inequality",
+    "citation": "Michele Mosca. Cybersecurity in an Era with Quantum Computers: Will We Be Ready? IEEE Security & Privacy 16(5), 2018, pp. 38-41.",
+    "doi": "10.1109/msp.2018.3761723",
+    "catalogId": "EP2015-1075",
+    "checkedUtc": "2026-12-23",
+    "note": "Bases the quantum-risk assessment on three quantities: the security shelf life of the information, the time needed to migrate, and the time left before quantum computers break the security. They are the X, Y and Z of the inequality the inventory exhibit evaluates."
+  },
+  {
+    "label": "Signature exposure: harvest now, forge later",
+    "citation": "Konstantinos Karagiannis. Harvest-Now, Forge-Later: Classical Trust Ends at Removal, Not Adoption. arXiv preprint 2612.11354, 2026.",
+    "doi": "10.48550/arxiv.2612.11354",
+    "catalogId": "ARX-2612.11354v2",
+    "checkedUtc": "2026-12-23",
+    "note": "Argues that once a CRQC exists, signatures can be forged under classical trust anchors that verifiers still accept, so signature migration should be measured by removing those anchors, not by adopting new ones; this is the forgery risk the inventory exhibit keeps apart from HNDL, and the fleet rotation's last step, retiring the classical-only certificates, is that removal."
+  },
+  {
     "label": "Inventory and migration planning",
     "citation": "Dustin Moody, Ray Perlner, Andrew Regenscheid, Angela Robinson, David Cooper. Transition to Post-Quantum Cryptography Standards. NIST IR 8547, National Institute of Standards and Technology, 2026.",
     "doi": "10.6028/NIST.IR.8547",
@@ -30,5 +54,13 @@
     "catalogId": "CL30824",
     "checkedUtc": "2026-12-21",
     "note": "Compare its certificate encoding with this demo’s JSON illustration."
+  },
+  {
+    "label": "Downgrade of separable hybrid certificates",
+    "citation": "Taesung Kim, Boheung Chung, Keonwoo Kim, Yousung Kang. Classical Acceptance Is Not Hybrid Authentication: Validation Policy and Lifecycle Management of Hybrid X.509 Certificates in Deployed Open-Source Stacks. arXiv preprint 2607.20800, 2026.",
+    "doi": "10.48550/arxiv.2607.20800",
+    "catalogId": "ARX-2607.20800v3",
+    "checkedUtc": "2026-12-23",
+    "note": "Tests eight open-source path-validation stacks and finds that, on their default paths, destroying the post-quantum evidence in a separable hybrid certificate while leaving the classical evidence valid changed no verdict; the tamper lab's Forge PQ sig button shows the opposite outcome under this model's AND verification."
   }
 ]

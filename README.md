@@ -90,10 +90,16 @@ dates are unchanged.
 
 <!-- BEGIN GENERATED FURTHER READING -->
 
+The research papers and specifications behind this lab: where each construction comes from, the attacks and analyses that test it, and the standards it follows. Each note says what that source adds to this lab.
+
+- **Quantum attack on the classical keys.** Peter W. Shor. Polynomial-Time Algorithms for Prime Factorization and Discrete Logarithms on a Quantum Computer. SIAM Journal on Computing 26(5), 1997, pp. 1484-1509. [doi:10.1137/s0097539795293172](https://doi.org/10.1137/s0097539795293172). Gives polynomial-time quantum algorithms for factoring and discrete logarithms, the attack a CRQC would run on the RSA and elliptic-curve keys in this lab's inventory; the CRQC year on the Mosca slider is the assumed year such a machine exists.
+- **Origin of the Mosca inequality.** Michele Mosca. Cybersecurity in an Era with Quantum Computers: Will We Be Ready? IEEE Security & Privacy 16(5), 2018, pp. 38-41. [doi:10.1109/msp.2018.3761723](https://doi.org/10.1109/msp.2018.3761723). Bases the quantum-risk assessment on three quantities: the security shelf life of the information, the time needed to migrate, and the time left before quantum computers break the security. They are the X, Y and Z of the inequality the inventory exhibit evaluates.
+- **Signature exposure: harvest now, forge later.** Konstantinos Karagiannis. Harvest-Now, Forge-Later: Classical Trust Ends at Removal, Not Adoption. arXiv preprint 2612.11354, 2026. [doi:10.48550/arxiv.2612.11354](https://doi.org/10.48550/arxiv.2612.11354). Argues that once a CRQC exists, signatures can be forged under classical trust anchors that verifiers still accept, so signature migration should be measured by removing those anchors, not by adopting new ones; this is the forgery risk the inventory exhibit keeps apart from HNDL, and the fleet rotation's last step, retiring the classical-only certificates, is that removal.
 - **Inventory and migration planning.** Dustin Moody, Ray Perlner, Andrew Regenscheid, Angela Robinson, David Cooper. Transition to Post-Quantum Cryptography Standards. NIST IR 8547, National Institute of Standards and Technology, 2026. [doi:10.6028/NIST.IR.8547](https://doi.org/10.6028/NIST.IR.8547). The final report provides the transition context for the inventory and planning exhibits.
 - **Hybrid certificate: PQ signature.** National Institute of Standards and Technology (US). Module-lattice-based digital signature standard. FIPS 204, National Institute of Standards and Technology (U.S.), 2024. [doi:10.6028/NIST.FIPS.204](https://doi.org/10.6028/NIST.FIPS.204). Defines ML-DSA, the PQ signature component used by the demo.
 - **X.509 certificate context.** D. Cooper, S. Santesson, S. Farrell, S. Boeyen, R. Housley, W. Polk. Internet X.509 Public Key Infrastructure Certificate and Certificate Revocation List (CRL) Profile. RFC 5280, RFC Editor, 2008. [doi:10.17487/RFC5280](https://doi.org/10.17487/RFC5280). Specifies X.509 certificates and certification-path validation.
 - **Composite ML-DSA certificate format.** M. Ounsworth, J. Gray, M. Pala, J. Klaußner, S. Fluhrer. Composite Module-Lattice-Based Digital Signature Algorithm (ML-DSA) for Use in X.509 Public Key Infrastructure. RFC 10073, RFC Editor, 2026. [doi:10.17487/RFC10073](https://doi.org/10.17487/RFC10073). Compare its certificate encoding with this demo’s JSON illustration.
+- **Downgrade of separable hybrid certificates.** Taesung Kim, Boheung Chung, Keonwoo Kim, Yousung Kang. Classical Acceptance Is Not Hybrid Authentication: Validation Policy and Lifecycle Management of Hybrid X.509 Certificates in Deployed Open-Source Stacks. arXiv preprint 2607.20800, 2026. [doi:10.48550/arxiv.2607.20800](https://doi.org/10.48550/arxiv.2607.20800). Tests eight open-source path-validation stacks and finds that, on their default paths, destroying the post-quantum evidence in a separable hybrid certificate while leaving the classical evidence valid changed no verdict; the tamper lab's Forge PQ sig button shows the opposite outcome under this model's AND verification.
 
 <!-- END GENERATED FURTHER READING -->
 
@@ -112,11 +118,17 @@ Validation passed 66 unit tests and 43 browser tests.
 The shared JSON reading data also lets `reading:check` run on Node 20.19.
 
 ## Related Demos
-- [crypto-lab-harvest-timeline](https://systemslibrarian.github.io/crypto-lab-harvest-timeline/) — the Mosca inequality and cost-of-delay scenarios that justify migrating now.
-- [crypto-lab-hybrid-sign](https://systemslibrarian.github.io/crypto-lab-hybrid-sign/) — Ed25519 + ML-DSA-65 composite signatures, a separate older draft-16 construction demo; this planner deploys no certificates.
-- [crypto-lab-pki-chain](https://systemslibrarian.github.io/crypto-lab-pki-chain/) — X.509 certificate chains and the trust hierarchy being rotated.
-- [crypto-lab-pq-families](https://systemslibrarian.github.io/crypto-lab-pq-families/) — the five PQC families and the size tradeoffs that drive migration choices.
-- [crypto-lab-pq-tls-handshake](https://systemslibrarian.github.io/crypto-lab-pq-tls-handshake/) — hybrid X25519MLKEM768 key exchange, the TLS side of the same migration.
+
+<!-- BEGIN GENERATED RELATED DEMOS -->
+
+- [Harvest Timeline](https://systemslibrarian.github.io/crypto-lab-harvest-timeline/)
+- [Hybrid Sign](https://systemslibrarian.github.io/crypto-lab-hybrid-sign/)
+- [PKI Chain](https://systemslibrarian.github.io/crypto-lab-pki-chain/)
+- [PQ Families](https://systemslibrarian.github.io/crypto-lab-pq-families/)
+- [PQ TLS Handshake](https://systemslibrarian.github.io/crypto-lab-pq-tls-handshake/)
+- [Dilithium Seal](https://systemslibrarian.github.io/crypto-lab-dilithium-seal/)
+
+<!-- END GENERATED RELATED DEMOS -->
 
 ---
 

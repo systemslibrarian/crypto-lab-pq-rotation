@@ -89,6 +89,63 @@
       "officialSource": "https://www.rfc-editor.org/info/rfc10073",
       "crossrefSource": "https://api.crossref.org/works/10.17487/RFC10073",
       "catalogNote": "Catalog row has no DOI value; identity matched by exact title, year and official RFC 10073 URL. Publisher DOI verified separately."
+    },
+    {
+      "catalogId": "ARX-quant-ph-9508027v2",
+      "doi": "10.1137/s0097539795293172",
+      "title": "Polynomial-Time Algorithms for Prime Factorization and Discrete Logarithms on a Quantum Computer",
+      "authors": [
+        "Peter W. Shor"
+      ],
+      "year": 1997,
+      "venue": "SIAM Journal on Computing 26(5), pp. 1484-1509",
+      "citation": "Peter W. Shor. Polynomial-Time Algorithms for Prime Factorization and Discrete Logarithms on a Quantum Computer. SIAM Journal on Computing 26(5), 1997, pp. 1484-1509.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1137/s0097539795293172",
+      "catalogNote": "The catalog row (arXiv quant-ph/9508027v2) gives 1996; the DOI is the 1997 journal version, which OpenAlex dates 1997. Title and author match."
+    },
+    {
+      "catalogId": "EP2015-1075",
+      "doi": "10.1109/msp.2018.3761723",
+      "title": "Cybersecurity in an Era with Quantum Computers: Will We Be Ready?",
+      "authors": [
+        "Michele Mosca"
+      ],
+      "year": 2018,
+      "venue": "IEEE Security & Privacy 16(5), pp. 38-41",
+      "citation": "Michele Mosca. Cybersecurity in an Era with Quantum Computers: Will We Be Ready? IEEE Security & Privacy 16(5), 2018, pp. 38-41.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1109/msp.2018.3761723",
+      "catalogNote": "The catalog row (IACR ePrint 2015/1075) gives 2015; the DOI is the 2018 journal version, which OpenAlex dates 2018. Title and author match."
+    },
+    {
+      "catalogId": "ARX-2612.11354v2",
+      "doi": "10.48550/arxiv.2612.11354",
+      "title": "Harvest-Now, Forge-Later: Classical Trust Ends at Removal, Not Adoption",
+      "authors": [
+        "Konstantinos Karagiannis"
+      ],
+      "year": 2026,
+      "venue": "arXiv preprint 2612.11354",
+      "citation": "Konstantinos Karagiannis. Harvest-Now, Forge-Later: Classical Trust Ends at Removal, Not Adoption. arXiv preprint 2612.11354, 2026.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.48550/arxiv.2612.11354"
+    },
+    {
+      "catalogId": "ARX-2607.20800v3",
+      "doi": "10.48550/arxiv.2607.20800",
+      "title": "Classical Acceptance Is Not Hybrid Authentication: Validation Policy and Lifecycle Management of Hybrid X.509 Certificates in Deployed Open-Source Stacks",
+      "authors": [
+        "Taesung Kim",
+        "Boheung Chung",
+        "Keonwoo Kim",
+        "Yousung Kang"
+      ],
+      "year": 2026,
+      "venue": "arXiv preprint 2607.20800",
+      "citation": "Taesung Kim, Boheung Chung, Keonwoo Kim, Yousung Kang. Classical Acceptance Is Not Hybrid Authentication: Validation Policy and Lifecycle Management of Hybrid X.509 Certificates in Deployed Open-Source Stacks. arXiv preprint 2607.20800, 2026.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.48550/arxiv.2607.20800"
     }
   ],
   "attributionCorrectedUtc": "2026-12-21T02:13:42.500049+00:00"

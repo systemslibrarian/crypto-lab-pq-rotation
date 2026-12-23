@@ -10,13 +10,13 @@ export function buildFurtherReading(): HTMLElement {
   heading.id = 'further-reading-title';
   heading.textContent = 'Further reading';
   const intro = document.createElement('p');
-  intro.textContent = 'These references cover migration planning, ML-DSA and the certificate formats named in this demo.';
+  // The same intro sentence and markup as scripts/reading-sync.mjs writes into a static page.
+  intro.textContent =
+    'The research papers and specifications behind this lab: where each construction comes from, the attacks and analyses that test it, and the standards it follows. Each note says what that source adds to this lab.';
   const list = document.createElement('ul');
   list.setAttribute('role', 'list');
   for (const item of READINGS) {
     const entry = document.createElement('li');
-    entry.setAttribute('role', 'listitem');
-    entry.dataset.paperId = item.catalogId;
     const label = document.createElement('strong');
     label.textContent = `${item.label}. `;
     const link = document.createElement('a');
