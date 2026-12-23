@@ -4,7 +4,6 @@ import { p256 } from '@noble/curves/nist.js';
 import { ml_dsa65 } from '@noble/post-quantum/ml-dsa.js';
 
 import './style.css';
-import { buildFurtherReading } from './reading';
 import {
   analyzeCertificateSize,
   hashCertificateBody,
@@ -1130,34 +1129,38 @@ function renderRotationExhibit(): string {
   `;
 }
 
-// Four-step spine: the causal story a newcomer needs. Urgency justifies the
-// hybrid fix; the fix has a size cost; deadlines sequence the work; rotation
-// deploys it without an outage. Each step links to its exhibit.
-function renderStepper(): string {
-  const steps: Array<{ href: string; n: string; title: string; blurb: string }> = [
-    { href: '#inventory', n: '1', title: 'Are you already late?', blurb: 'Mosca’s inequality decides urgency from your inventory.' },
-    { href: '#certs', n: '2', title: 'The fix: hybrid certs', blurb: 'One cert carrying a classical and a PQ signature — both must verify.' },
-    { href: '#certs', n: '3', title: 'What it costs', blurb: 'The PQ signature makes the cert roughly 5× larger.' },
-    { href: '#timeline', n: '4', title: 'Deploy safely', blurb: 'Deadlines sequence the phases; canary rollout ships it.' },
-  ];
+// The exhibit strip: one numbered jump link per exhibit, in page order. The
+// number is aria-hidden so each link is named by its exhibit's title alone.
+const EXHIBITS: Array<{ href: string; title: string }> = [
+  { href: '#inventory', title: 'Inventory & Mosca' },
+  { href: '#certs', title: 'Hybrid certificate' },
+  { href: '#timeline', title: 'Timeline' },
+  { href: '#us-non-nss-profile', title: 'US federal non-NSS' },
+  { href: '#rotation', title: 'Fleet rotation' },
+  { href: '#verify', title: 'Prove it' },
+];
+
+function renderExhibitStrip(): string {
   return `
-    <nav class="stepper" aria-label="Guided path through this demo">
-      <p class="stepper-lead"><strong>Start here.</strong> This demo tells one story in four steps — follow them in order, or jump to any step.</p>
-      <ol class="stepper-list">
-        ${steps
-          .map(
-            (step) => `
-          <li>
-            <a href="${step.href}">
-              <span class="stepper-num" aria-hidden="true">${step.n}</span>
-              <span class="stepper-body"><strong>${step.title}</strong><span>${step.blurb}</span></span>
-            </a>
-          </li>`,
-          )
-          .join('')}
+    <nav class="exhibit-strip" aria-label="Exhibits">
+      <ol role="list">
+        ${EXHIBITS.map(
+          (exhibit, index) => `
+          <li><a class="exhibit-strip-item" href="${exhibit.href}"${location.hash === exhibit.href ? ' aria-current="true"' : ''}><span class="exhibit-strip-num" aria-hidden="true">${String(index + 1).padStart(2, '0')}</span> ${escapeHTML(exhibit.title)}</a></li>`,
+        ).join('')}
       </ol>
     </nav>
   `;
+}
+
+// Mark the exhibit the reader jumped to. The dashboard re-renders from state,
+// so renderExhibitStrip reads location.hash too; this keeps the live strip in
+// step between renders.
+function markCurrentExhibit(): void {
+  document.querySelectorAll<HTMLAnchorElement>('.exhibit-strip-item').forEach((link) => {
+    if (link.getAttribute('href') === location.hash) link.setAttribute('aria-current', 'true');
+    else link.removeAttribute('aria-current');
+  });
 }
 
 // The two exhibits that taught nothing about crypto (a fictional customer
@@ -1297,7 +1300,7 @@ function renderDashboard(): void {
           <p class="cl-hero-why-text">Quantum computers exist today. Fault tolerance controls errors. Q-Day requires the scale and speed to compromise a deployed public-key system. The year you choose is a planning assumption, independent of any hardware launch. An upgrade can take years, and traffic recorded before the switch may still be sensitive then.</p>
         </aside>
       </header>
-      ${renderStepper()}
+      ${renderExhibitStrip()}
       ${renderInventoryExhibit(demo, riskRows)}
       ${renderCertificateExhibit()}
       ${renderTimelineExhibit(demo, framework)}
@@ -1306,14 +1309,8 @@ function renderDashboard(): void {
       ${renderVerificationExhibit()}
       ${renderAboutFold()}
     </main>
-<footer style="margin-top:3rem;padding:2rem 1rem;border-top:1px solid rgba(128,128,128,.25);text-align:center;font-size:.85rem;line-height:1.9;opacity:.85;font-family:ui-monospace,Menlo,Consolas,monospace">
-  <div><strong>Related demos:</strong> <a href="https://systemslibrarian.github.io/crypto-lab-harvest-timeline/" style="color:#35d6bb">harvest-timeline</a> &middot; <a href="https://systemslibrarian.github.io/crypto-lab-hybrid-sign/" style="color:#35d6bb">hybrid-sign</a> &middot; <a href="https://systemslibrarian.github.io/crypto-lab-pki-chain/" style="color:#35d6bb">pki-chain</a> &middot; <a href="https://systemslibrarian.github.io/crypto-lab-pq-families/" style="color:#35d6bb">pq-families</a> &middot; <a href="https://systemslibrarian.github.io/crypto-lab-pq-tls-handshake/" style="color:#35d6bb">pq-tls-handshake</a></div>
-  <div style="margin-top:.5rem"><a href="https://github.com/systemslibrarian/crypto-lab-pq-rotation" style="color:#35d6bb">Source on GitHub</a> &middot; <a href="https://crypto-lab.systemslibrarian.dev/" style="color:#35d6bb">More crypto-lab demos</a></div>
-  <div style="margin-top:.75rem;opacity:.75">&ldquo;So whether you eat or drink or whatever you do, do it all for the glory of God.&rdquo; &mdash; 1 Corinthians 10:31</div>
-</footer>
   `;
 
-  root.querySelector('footer')!.before(buildFurtherReading());
   bindEvents();
   bindUSFederalProfile();
   restoreFocus(focusSelector);
@@ -1549,6 +1546,7 @@ function bindEvents(): void {
 }
 
 async function bootstrap(): Promise<void> {
+  window.addEventListener('hashchange', markCurrentExhibit);
   try {
     await generateCertificateDemo();
   } catch {

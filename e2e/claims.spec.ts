@@ -1095,6 +1095,7 @@ test.describe('NIST / NSA guidance note (December 2026)', () => {
     // complete-copy and DOI checks before exclusion from the legacy snapshot.
     await expectFurtherReading(page);
     await page.locator('#further-reading').evaluate((section) => section.remove());
+    await page.locator('.related-demos').evaluate((section) => section.remove());
     const visible = String(await page.evaluate(`document.getElementById('guidance-dec-2026')?.remove(), document.body.innerText`));
     const all = String(await page.evaluate(`document.body.textContent`));
     const sha = (s: string) => guidanceHash('sha256').update(guidanceNorm(s)).digest('hex');

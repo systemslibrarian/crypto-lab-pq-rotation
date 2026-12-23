@@ -1,10 +1,10 @@
 {
-  "capturedFrom": "Production browser run 50566518962 at c4e4e42b70f0. Revised Q-Day introduction. Browser clock fixed to 19 December 2026 at noon UTC for repeatable planning dates. Guidance exclusion, random value masking and scope checks unchanged.",
-  "capturedAt": "2026-12-19",
-  "sha256": "49a23dd3fcda61895744d4f56ca0cf1c3029db3c79011860ee1b5d18bd21ba55",
-  "length": 14125,
-  "textContentSha256": "d8de2fc421f7d74b434b53244dd5848d06ffc50031dbfeabb0a4bcb3c65d0242",
-  "textContentLength": 18429,
+  "capturedFrom": "Shared page layout (23 December 2026): the Start-here stepper is now the numbered exhibit strip, the old footer's related-demo line is the generated Related demos block (removed before hashing, like Further reading) and the verse loses its quotation marks; a word diff against the previous capture showed only these changes. Previous capture: production browser run 50566518962 at c4e4e42b70f0, revised Q-Day introduction. Browser clock fixed to 19 December 2026 at noon UTC for repeatable planning dates. Guidance exclusion, random value masking and scope checks unchanged.",
+  "capturedAt": "2026-12-23",
+  "sha256": "7741ab6ec297dc1d11ae9213d96370c8bfb3122f1974272a2305ef0fb5810582",
+  "length": 13730,
+  "textContentSha256": "8331a3b8bc56408911bbcb5f8368e3501d70164f9fa446b33b4e94ca402edbc6",
+  "textContentLength": 18038,
   "scopeTargets": {
     "outside_federal/key_establishment": "No deadline assigned by this scope check. This federal profile does not establish a deadline for an ordinary private organization. EO procurement provisions direct proposed FAR rules; they are not an already-effective blanket contractor mandate.",
     "outside_federal/digital_signature": "No deadline assigned by this scope check. This federal profile does not establish a deadline for an ordinary private organization. EO procurement provisions direct proposed FAR rules; they are not an already-effective blanket contractor mandate.",

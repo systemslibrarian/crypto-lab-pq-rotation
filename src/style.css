@@ -34,23 +34,6 @@ body {
   min-height: 100%;
 }
 
-#further-reading {
-  max-width: 1200px;
-  margin: 2rem auto;
-  padding: 1.5rem;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background-color: var(--card);
-  line-height: 1.6;
-}
-#further-reading p, #further-reading ul { margin-top: 0.75rem; }
-#further-reading ul { padding-left: 1.25rem; }
-#further-reading li + li { margin-top: 0.75rem; }
-#further-reading a { color: var(--canary); overflow-wrap: anywhere; }
-@media (max-width: 1240px) {
-  #further-reading { margin-left: 1rem; margin-right: 1rem; }
-}
-
 body {
   font-family: var(--sans);
   color: var(--ink);
@@ -90,10 +73,16 @@ select {
   top: 12px;
 }
 
-main.dashboard {
+/* The content column. <main>, Further reading, Related demos and the scripture
+   footer sit in it, so they share one left and one right edge. */
+.page-column {
   width: min(1200px, 96vw);
   margin: 0 auto;
-  padding: 32px 0 56px;
+}
+
+main.dashboard {
+  width: 100%;
+  padding: 32px 0 0;
   display: grid;
   /* `minmax(0, 1fr)`, not the default `auto` track. `width: min(1200px, 96vw)`
      bounds this element but says nothing about the track sizing its children,
@@ -753,81 +742,61 @@ input[type="range"]:focus-visible {
   }
 }
 
-/* ---- Start-here stepper (guided path spine) ---- */
-.stepper {
-  background: linear-gradient(135deg, rgba(0, 212, 255, 0.1), rgba(157, 78, 221, 0.12));
-  border: 1px solid rgba(0, 212, 255, 0.33);
-  border-radius: var(--radius);
-  padding: 18px 20px;
-  box-shadow: var(--shadow);
-}
-
-.stepper-lead {
-  margin: 0 0 12px;
-  color: var(--ink);
-}
-
-.stepper-list {
-  list-style: none;
+/* ---- Exhibit strip (the shared jump menu) ----
+   Lab mapping: --surface -> --bg-0 (opaque, so cell text never depends on the
+   backdrop), --text -> --ink, --text-dim -> --muted, --accent -> --canary.
+   --strip-line is the lab's control border lifted a fifth toward --ink: the
+   page's fixed cyan glow can sit behind the strip, and there the plain
+   --control-line falls under 3:1. The lifted line keeps about 3.5:1 there and
+   4:1 or more against a cell, hovered or not. */
+.exhibit-strip { --strip-line: color-mix(in srgb, var(--control-line) 80%, var(--ink)); margin: 0; }
+.exhibit-strip > ol {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 0;
   margin: 0;
   padding: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-  gap: 10px;
-  counter-reset: step;
+  list-style: none;
+  border-right: 1px solid var(--strip-line);
+  border-bottom: 1px solid var(--strip-line);
+  border-radius: 8px;
+  overflow: hidden;
 }
-
-.stepper-list a {
+.exhibit-strip > ol > li { display: flex; }
+.exhibit-strip-item {
   display: flex;
-  gap: 12px;
+  flex: 1 1 auto;
+  flex-direction: column;
+  justify-content: flex-start;
   align-items: flex-start;
-  text-decoration: none;
-  color: var(--ink);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  padding: 12px;
-  /* Opaque, not `rgba(5, 15, 24, 0.55)`: at 55% these cards composited to a
-     mid-grey against whatever sat behind them, and BOTH --ink and --muted
-     failed on that (4.11:1 and 3.56:1). A card that carries body text should
-     not let its own contrast depend on the backdrop. */
+  min-height: 3.25rem;
+  margin: 0;
+  padding: .65rem .7rem;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  box-shadow: inset 1px 1px 0 var(--strip-line);
   background: var(--bg-0);
-  height: 100%;
-  transition: transform 0.15s ease, border-color 0.15s ease;
-}
-
-.stepper-list a:hover,
-.stepper-list a:focus-visible {
-  transform: translateY(-2px);
-  border-color: var(--canary);
-}
-
-.stepper-num {
-  flex: 0 0 auto;
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  background: rgba(0, 212, 255, 0.16);
-  border: 1px solid var(--canary);
-  color: #d7f7ff;
-  font-family: var(--mono);
-  font-weight: 700;
-}
-
-.stepper-body {
-  display: grid;
-  gap: 3px;
-}
-
-.stepper-body strong {
   color: var(--ink);
+  font: inherit;
+  font-size: .8rem;
+  line-height: 1.25;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
 }
-
-.stepper-body span {
-  color: var(--muted);
-  font-size: 0.86rem;
+.exhibit-strip-num { display: block; margin-bottom: .2rem; color: var(--muted); font-size: .68rem; letter-spacing: .08em; }
+.exhibit-strip-item:hover { background: color-mix(in srgb, var(--canary) 8%, var(--bg-0)); }
+.exhibit-strip-item:focus-visible { outline: 2px solid var(--canary); outline-offset: -2px; }
+.exhibit-strip-item[aria-current="true"] { border-bottom-color: var(--canary); }
+@media (max-width: 760px) {
+  .exhibit-strip > ol { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* An odd last cell takes the whole row. */
+  .exhibit-strip > ol > li:last-child:nth-child(odd) { grid-column: 1 / -1; }
 }
+/* Each exhibit a strip link targets clears the sticky top bar. */
+main.dashboard > section[id] { scroll-margin-top: 5rem; }
 
 /* ---- Plain-language jargon glosses ---- */
 .gloss {
@@ -1221,8 +1190,11 @@ input[type="range"]:focus-visible {
 }
 
 @media (max-width: 840px) {
-  main.dashboard {
+  .page-column {
     width: 94vw;
+  }
+
+  main.dashboard {
     padding-top: 18px;
     gap: 14px;
   }
@@ -1309,4 +1281,45 @@ input[type="range"]:focus-visible {
 .timeline-track a {
   color: var(--canary);
   text-decoration: underline;
+}
+
+/* ---- The end of the page: Further reading, Related demos, scripture footer ----
+   Lab mapping: --border -> --line, --surface -> --card, --text-dim -> --muted,
+   --accent -> --canary. */
+#further-reading,
+.related-demos,
+.scripture-footer { box-sizing: border-box; }
+#further-reading {
+  margin: 2.5rem 0 1.5rem;
+  padding: 1.25rem 1.25rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--card);
+}
+#further-reading h2,
+.related-demos h2 { margin: 0 0 .5rem; font-size: 1.3rem; line-height: 1.3; }
+#further-reading > p { margin: 0 0 .85rem; color: var(--muted); line-height: 1.55; }
+#further-reading ul { display: grid; gap: .65rem; margin: 0; padding-left: 1.25rem; }
+#further-reading li { line-height: 1.55; overflow-wrap: anywhere; }
+#further-reading a { color: var(--canary); }
+.related-demos { margin: 0 0 1.5rem; }
+.related-demos ul { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0; padding: 0; list-style: none; }
+.related-demos a {
+  /* inline-flex, not inline-block: the lab's 44px minimum touch height would
+     otherwise leave each label at the top of its pill. */
+  display: inline-flex;
+  align-items: center;
+  padding: .4rem .75rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--canary);
+  text-decoration: none;
+}
+.related-demos a:hover,
+.related-demos a:focus-visible { border-color: var(--canary); text-decoration: underline; }
+.scripture-footer { margin: 0; padding: 1.25rem 0 2.5rem; border-top: 1px solid var(--line); color: var(--muted); text-align: center; }
+.scripture-footer p { margin: .35rem 0; line-height: 1.55; }
+.scripture-footer a { color: var(--canary); }
+@media (max-width: 480px) {
+  #further-reading { padding: 1rem .9rem .85rem; }
 }
