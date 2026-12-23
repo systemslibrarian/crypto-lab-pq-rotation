@@ -1146,19 +1146,26 @@ function renderExhibitStrip(): string {
       <ol role="list">
         ${EXHIBITS.map(
           (exhibit, index) => `
-          <li><a class="exhibit-strip-item" href="${exhibit.href}"${location.hash === exhibit.href ? ' aria-current="true"' : ''}><span class="exhibit-strip-num" aria-hidden="true">${String(index + 1).padStart(2, '0')}</span> ${escapeHTML(exhibit.title)}</a></li>`,
+          <li><a class="exhibit-strip-item" href="${exhibit.href}"><span class="exhibit-strip-num" aria-hidden="true">${String(index + 1).padStart(2, '0')}</span> ${escapeHTML(exhibit.title)}</a></li>`,
         ).join('')}
       </ol>
     </nav>
   `;
 }
 
-// Mark the exhibit the reader jumped to. The dashboard re-renders from state,
-// so renderExhibitStrip reads location.hash too; this keeps the live strip in
-// step between renders.
+// The strip underlines the exhibit being read: the last one whose top has passed
+// just under the sticky top bar, where a strip link lands it (scroll-margin-top
+// is 5rem). The dashboard re-renders from state, so renderDashboard marks the new
+// strip again, and a scroll listener keeps it in step between renders.
 function markCurrentExhibit(): void {
-  document.querySelectorAll<HTMLAnchorElement>('.exhibit-strip-item').forEach((link) => {
-    if (link.getAttribute('href') === location.hash) link.setAttribute('aria-current', 'true');
+  const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('.exhibit-strip-item'));
+  let current = -1;
+  links.forEach((link, index) => {
+    const target = document.getElementById(link.hash.slice(1));
+    if (target && target.getBoundingClientRect().top <= 96) current = index;
+  });
+  links.forEach((link, index) => {
+    if (index === current) link.setAttribute('aria-current', 'true');
     else link.removeAttribute('aria-current');
   });
 }
@@ -1314,6 +1321,7 @@ function renderDashboard(): void {
   bindEvents();
   bindUSFederalProfile();
   restoreFocus(focusSelector);
+  markCurrentExhibit();
 }
 
 // Build a selector that survives a full re-render: prefer a stable id, otherwise
@@ -1546,7 +1554,7 @@ function bindEvents(): void {
 }
 
 async function bootstrap(): Promise<void> {
-  window.addEventListener('hashchange', markCurrentExhibit);
+  window.addEventListener('scroll', () => requestAnimationFrame(markCurrentExhibit), { passive: true });
   try {
     await generateCertificateDemo();
   } catch {
